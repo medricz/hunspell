@@ -83,4 +83,20 @@ std::string ODFParser::get_word(const std::string &tok) {
   return XMLParser::get_word2(PATTERN3, PATTERN_LEN3, tok);
 }
 
+// keep the in-word patterns of the replaced token after the new word, so that every tag
+// of the line still has its pair
+int ODFParser::change_token(const char* word) {
+  const size_t end = head - token_trail;
+  std::string tags;
+  size_t pos = token, last;
+  while ((pos = line[actual].find('<', pos)) < end && (last = line[actual].find('>', pos)) < end) {
+    tags.append(line[actual], pos, last + 1 - pos);
+    pos = last + 1;
+  }
+  line[actual].insert(end, tags);
+  const int changed = XMLParser::change_token(word);
+  replacement_end += tags.size();
+  return changed;
+}
+
 ODFParser::~ODFParser() = default;

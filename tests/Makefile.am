@@ -196,6 +196,7 @@ hzip-boundary.test \
 hzip-empty-key.test \
 first-field.test \
 url-markup.test \
+odf-markup.test \
 bare-ampersand.test \
 pipe-add-encoding.test \
 privdic-home.test \
@@ -875,6 +876,7 @@ hzip-boundary.test \
 hzip-empty-key.test \
 first-field.test \
 url-markup.test \
+odf-markup.test \
 bare-ampersand.test \
 pipe-add-encoding.test \
 privdic-home.test \

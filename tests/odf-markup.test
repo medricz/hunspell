@@ -1,0 +1,16 @@
+#!/bin/sh
+# In ODF, the tags inside a word are still there after the word is corrected.
+DIR="$(dirname "$0")"
+HUNSPELL="${HUNSPELL:-$DIR/../src/tools/hunspell}"
+LIBTOOL="${LIBTOOL:-$DIR/../libtool}"
+CR=$(printf "\r")
+page='<text:p>he<text:span text:style-name="T1">lo</text:span> helo</text:p>
+<text:p><text:span text:style-name="T1">h</text:span>elo he<text:span>l</text:span>o</text:p>'
+expected='<text:p>hello<text:span text:style-name="T1"></text:span> hello</text:p>
+<text:p><text:span text:style-name="T1">hello</text:span> hello<text:span></text:span></text:p>'
+out=$(printf '%s\n' "$page" | $LIBTOOL --mode=execute "$HUNSPELL" -d "$DIR/base_utf" -O -U 2>/dev/null | tr -d "$CR")
+if [ "$out" != "$expected" ]; then
+    echo "FAIL: odf-markup printed: $out"
+    exit 1
+fi
+exit 0

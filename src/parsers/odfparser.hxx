@@ -51,6 +51,7 @@ class ODFParser : public XMLParser {
   ODFParser(const w_char* wordchars, size_t len);
   virtual bool next_token(std::string&);
   virtual std::string get_word(const std::string &tok);
+  virtual int change_token(const char* word);
   virtual ~ODFParser();
 };
 
