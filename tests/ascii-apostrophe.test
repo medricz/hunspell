@@ -1,0 +1,37 @@
+#!/bin/sh
+# A word with an ASCII apostrophe is checked as one word when only the typographic one is a
+# word character. Not in man pages, where it also separates arguments.
+DIR="$(dirname "$0")"
+HUNSPELL="${HUNSPELL:-$DIR/../src/tools/hunspell}"
+LIBTOOL="${LIBTOOL:-$DIR/../libtool}"
+CR=$(printf "\r")
+check() {
+    out=$(printf '%s\n' "$2" |
+        $LIBTOOL --mode=execute "$HUNSPELL" -d "$DIR/ascii-apostrophe" -i UTF-8 $1 -l 2>&1 | tr -d "$CR")
+    if [ "$out" != "$3" ]; then
+        echo "FAIL: ascii-apostrophe $1 $2, got: $out"
+        exit 1
+    fi
+}
+for format in "" -t -H -X -O; do
+    check "$format" "can't 'can' qqdoesn't" "qqdoesn't"
+done
+# the parts can still be words of their own, as in do<b>n't</b>
+for format in -H -X -O; do
+    check "$format" "can'can ‘can'can’ can&apos;t'can" ""
+    check "$format" "can&apos;can" "can'can"
+    # a forbidden word
+    check "$format" "t'can ‘t'can’" "t'can
+t'can"
+done
+# a quote in a tag is not an apostrophe of the word
+check -O "c<text:span text:style-name='T1'>an&apos;can</text:span>" "can'can"
+check "" "can'can" "can'can"
+# an e-mail address is not checked
+check -H "can'qq@example.com can't" ""
+# the quotation mark that ends an attribute is not a part of the word
+check -H "<img alt='can'title='can'>" ""
+check -H "<img alt=\"can't qqdoesn't\">" "qqdoesn't"
+# also if it is in WORDCHARS
+check -H "<img alt=\"can'\">" ""
+exit 0

@@ -97,6 +97,12 @@ bool TextParser::is_apostrophe_wordchar() {
   return is_wordchar(APOSTROPHE) || is_wordchar(typographic_apos.c_str());
 }
 
+// the typographic apostrophe in WORDCHARS stands for the ASCII one too
+bool TextParser::is_ascii_apostrophe_in_word(size_t pos) {
+  return is_apostrophe_wordchar() && line[actual].compare(pos, 1, APOSTROPHE) == 0 &&
+         is_wordchar(line[actual].c_str() + pos + 1);
+}
+
 // the ASCII apostrophe in WORDCHARS stands for the typographic one too
 bool TextParser::is_typographic_apostrophe_in_word(size_t pos) {
   return !typographic_apos.empty() && is_wordchar(APOSTROPHE) &&
@@ -212,9 +218,7 @@ bool TextParser::next_token(std::string &t) {
       case 1:  // wordchar
         if ((latin1 = get_latin1(line[actual].c_str() + head))) {
           head += strlen(latin1) - 1;
-        } else if (is_apostrophe_wordchar() &&
-                   !line[actual].empty() && line[actual][head] == '\'' &&
-                   is_wordchar(line[actual].c_str() + head + 1)) {
+        } else if (is_ascii_apostrophe_in_word(head)) {
           head++;
         } else if (is_typographic_apostrophe_in_word(head)) {
           head += typographic_apos.size() - 1;
@@ -267,6 +271,10 @@ bool TextParser::trim_token(const std::string& lead, const std::string& trail) {
 
 std::string TextParser::get_word(const std::string &tok) {
   return tok;
+}
+
+std::vector<std::string> TextParser::split_token() {
+  return {};
 }
 
 void TextParser::check_urls() {

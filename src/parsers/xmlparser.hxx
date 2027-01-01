@@ -61,6 +61,7 @@ class XMLParser : public TextParser {
                   unsigned int len2,
                   const std::string &tok);
   int change_token(const char* word);
+  virtual std::vector<std::string> split_token();
   virtual ~XMLParser();
 
  private:

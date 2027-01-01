@@ -749,8 +749,9 @@ static bool bad_with_apostrophes(int info) {
 
 // Check a token of the parser. An apostrophe at its start or end can be a quotation mark, as in
 // 'word', so if the word is not good with it, leave it out of the token and check the rest.
-static bool check_token(TextParser* parser, Hunspell** pMS, int* d, std::string& token, int* info, std::string* root) {
+static bool check_whole_token(TextParser* parser, Hunspell** pMS, int* d, std::string& token, int* info, std::string* root, bool* bad) {
   *info = 0;
+  *bad = false;
   if (check(pMS, d, parser->get_word(token), info, root))
     return true;
   const edge_apostrophes lead = token_apostrophes(token, false);
@@ -779,9 +780,30 @@ static bool check_token(TextParser* parser, Hunspell** pMS, int* d, std::string&
         token = word;
         return true;
       }
+      *bad = *bad || bad_with_apostrophes(trimmed_info);
     }
   }
   return false;
+}
+
+// The parts of a token can be good words, as in do<b>n't</b> or PDF's, where the whole is not in
+// the dictionary. Not if the whole is a forbidden word.
+static bool check_token(TextParser* parser, Hunspell** pMS, int* d, std::string& token, int* info, std::string* root) {
+  bool bad = false;
+  if (check_whole_token(parser, pMS, d, token, info, root, &bad))
+    return true;
+  if (bad || bad_with_apostrophes(*info))
+    return false;
+  std::vector<std::string> parts = parser->split_token();
+  if (parts.size() < 2)
+    return false;
+  int part_info = 0;
+  for (std::string& part : parts) {
+    if (!check_whole_token(parser, pMS, d, part, &part_info, root, &bad))
+      return false;
+  }
+  *info = part_info;
+  return true;
 }
 
 // leave the quotation marks out of a misspelled token

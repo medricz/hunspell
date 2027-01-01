@@ -83,6 +83,7 @@ class TextParser {
   std::string get_prevline(int n) const;
   virtual bool next_token(std::string&);
   virtual std::string get_word(const std::string &tok);
+  virtual std::vector<std::string> split_token();
   virtual int change_token(const char* word);
   void skip_replacement();
   bool trim_token(const std::string& lead, const std::string& trail);
@@ -92,6 +93,7 @@ class TextParser {
   size_t get_tokenpos();
   int is_wordchar(const char* w);
   bool is_apostrophe_wordchar();
+  bool is_ascii_apostrophe_in_word(size_t pos);
   bool is_typographic_apostrophe_in_word(size_t pos);
   const char* get_latin1(const char* s);
   char* next_char();

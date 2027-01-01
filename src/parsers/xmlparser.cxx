@@ -153,6 +153,11 @@ bool XMLParser::next_token(const char* PATTERN[][2],
                            strlen(ENTITY_APOS)) == 0 &&
                    is_wordchar(line[actual].c_str() + head + strlen(ENTITY_APOS))) {
           head += strlen(ENTITY_APOS) - 1;
+        } else if (is_ascii_apostrophe_in_word(head) &&
+                   (prevstate != ST_ATTRIB || quotmark != '\'') &&
+                   !urlline[head + 1]) {  // not O'Neil@example.com, a URL isn't checked
+          // the next character can be the closing quote, so don't skip it
+          head += strlen(APOSTROPHE) - 1;
         } else if (is_typographic_apostrophe_in_word(head)) {
           head += typographic_apos.size() - 1;
         } else if ((prevstate == ST_ATTRIB && line[actual][head] == quotmark) ||
@@ -247,6 +252,25 @@ std::string XMLParser::get_word2(
     }
   }
   return word;
+}
+
+// The parts of the last token between its ASCII apostrophes, unless these are in WORDCHARS.
+// &apos; and the quotes in a tag do not separate words.
+std::vector<std::string> XMLParser::split_token() {
+  std::vector<std::string> parts;
+  if (wordcharacters[(unsigned char)*APOSTROPHE])
+    return parts;
+  const std::string word = get_word(line[actual].substr(token, head - token));
+  for (size_t pos = 0, end = 0; end != std::string::npos; pos = end + 1) {
+    end = word.find(APOSTROPHE, pos);
+    std::string part = word.substr(pos, end - pos);
+    // like the end of a token
+    if (!part.empty() && part.back() == ':')
+      part.pop_back();
+    if (!part.empty())
+      parts.push_back(mystrrep(part, ENTITY_APOS, APOSTROPHE));
+  }
+  return parts;
 }
 
 int XMLParser::change_token(const char* word) {

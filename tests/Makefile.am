@@ -212,6 +212,7 @@ gh688.test \
 latexparser.test \
 quote-apostrophe.test \
 typographic-apostrophe.test \
+ascii-apostrophe.test \
 wordchars-encoding.test \
 u3stdin.test \
 ofz51432.test \
@@ -944,6 +945,9 @@ quote-apostrophe.test \
 quote-apostrophe.aff \
 quote-apostrophe.dic \
 typographic-apostrophe.test \
+ascii-apostrophe.test \
+ascii-apostrophe.aff \
+ascii-apostrophe.dic \
 wordchars-encoding.test \
 latexparser.aff \
 latexparser.dic \

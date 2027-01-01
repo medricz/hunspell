@@ -271,9 +271,7 @@ bool LaTeXParser::next_token(std::string& t) {
         break;
       case 1:  // wordchar
         apostrophe = 0;
-        if (is_apostrophe_wordchar() &&
-            !line[actual].empty() && line[actual][head] == '\'' &&
-            is_wordchar(line[actual].c_str() + head + 1)) {
+        if (is_ascii_apostrophe_in_word(head)) {
           head++;
         } else if (is_typographic_apostrophe_in_word(head)) {
           head += typographic_apos.size() - 1;
